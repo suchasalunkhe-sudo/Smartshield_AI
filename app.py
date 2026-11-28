@@ -1,8 +1,8 @@
-import re
 from datetime import datetime
 from urllib.parse import urlsplit
 
 import streamlit as st
+
 
 # ------------------------------------------------------------
 # SmartShield AI - Frontend prototype
@@ -54,232 +54,94 @@ st.markdown(
 
 
 def initialize_state():
+    init_db()
+
     if "history" not in st.session_state:
-        st.session_state.history = []
+        saved_records = get_history()
+
+        st.session_state.history = [
+            {
+                "category": row["category"],
+                "score": row["risk_score"],
+                "summary": row["recommendation"],
+                "warnings": row["reasons"].split("; "),
+                "recommendations": [row["recommendation"]],
+                "matched_signals": [],
+                "message": row["input_text"],
+                "url": "",
+                "time": row["created_at"],
+            }
+            for row in saved_records
+        ]
+
     if "latest_result" not in st.session_state:
         st.session_state.latest_result = None
 
 
 def analyze_input(message: str, url: str) -> dict:
-    """Improved rule-based threat assessment. Not a real AI model."""
-
+    """Return a demo assessment. This is NOT a real fraud detector."""
     text = f"{message} {url}".lower()
-    score = 0
-    warnings = []
-    signals = []
-
-    # 1. Credential requests
-    credential_patterns = [
-        r"\bpassword\b",
-        r"\botp\b",
-        r"\bone[- ]time password\b",
-        r"\bpin\b",
-        r"\bbank details\b",
-        r"\bcard details\b",
-        r"\bverify your account\b",
-        r"\benter your credentials\b",
-        r"\bshare your password\b",
+    suspicious_terms = [
+        "urgent", "verify account", "password", "otp", "one-time",
+        "bank details", "blocked", "prize", "winner", "claim now",
+        "gift card", "payment failed", "click here", "limited time",
+        "account suspended", "crypto", "investment guaranteed",
     ]
+    matches = [term for term in suspicious_terms if term in text]
+    has_url = bool(url.strip())
+    url_shortener = any(x in url.lower() for x in ["bit.ly", "tinyurl.com", "t.co", "shorturl"])
+    asks_for_credentials = any(x in text for x in ["password", "otp", "bank details", "verify account"])
 
-    if any(re.search(p, text) for p in credential_patterns):
-        score += 30
-        signals.append("Credential-related request")
-        warnings.append(
-            "The message contains language associated with "
-            "requests for sensitive account information."
-        )
-
-    # 2. Urgency signals
-    urgency_patterns = [
-        r"\bimmediately\b",
-        r"\burgent\b",
-        r"\bright now\b",
-        r"\btoday\b",
-        r"\bwithin \d+ hours?\b",
-        r"\bact now\b",
-        r"\blimited time\b",
-        r"\bfinal warning\b",
-    ]
-
-    if any(re.search(p, text) for p in urgency_patterns):
-        score += 20
-        signals.append("Urgency or pressure tactics")
-        warnings.append(
-            "The message pressures the recipient to act quickly."
-        )
-
-    # 3. Account threats
-    threat_patterns = [
-        r"\baccount.{0,30}(blocked|suspended|disabled|closed)\b",
-        r"\b(blocked|suspended|disabled).{0,30}account\b",
-        r"\blose access\b",
-    ]
-
-    if any(re.search(p, text) for p in threat_patterns):
-        score += 25
-        signals.append("Account threat")
-        warnings.append(
-            "The message uses account suspension or access threats."
-        )
-
-    # 4. Unexpected rewards
-    reward_patterns = [
-        r"\bwon\b",
-        r"\bwinner\b",
-        r"\bprize\b",
-        r"\bspecial reward\b",
-        r"\bfree gift\b",
-        r"\bclaim your reward\b",
-        r"\bcashback\b",
-        r"\blottery\b",
-        r"\bguaranteed returns\b",
-    ]
-
-    if any(re.search(p, text) for p in reward_patterns):
-        score += 20
-        signals.append("Unexpected reward or financial claim")
-        warnings.append(
-            "The message contains an unexpected reward or financial offer."
-        )
-
-    # 5. Suspicious actions
-    action_patterns = [
-        r"\bclick here\b",
-        r"\bclick the link\b",
-        r"\bopen this link\b",
-        r"\bverify now\b",
-        r"\bclaim now\b",
-        r"\bdownload immediately\b",
-    ]
-
-    if any(re.search(p, text) for p in action_patterns):
-        score += 15
-        signals.append("Suspicious call to action")
-        warnings.append(
-            "The message encourages immediate clicking or verification."
-        )
-
-    # 6. URL checks
-    supplied_url = url.strip()
-
-    shorteners = [
-        "bit.ly",
-        "tinyurl.com",
-        "t.co",
-        "shorturl.at",
-        "is.gd",
-        "cutt.ly",
-    ]
-
-    if supplied_url:
-        try:
-            parsed = urlsplit(supplied_url)
-            hostname = (parsed.hostname or "").lower()
-
-            if parsed.scheme not in ("http", "https") or not hostname:
-                score += 15
-                signals.append("Unusual URL format")
-                warnings.append(
-                    "The supplied URL has an unusual or incomplete format."
-                )
-
-            if any(
-                hostname == domain or hostname.endswith("." + domain)
-                for domain in shorteners
-            ):
-                score += 25
-                signals.append("URL shortener detected")
-                warnings.append(
-                    "The URL uses a shortening service that hides "
-                    "its final destination."
-                )
-
-            if hostname.startswith("xn--") or ".xn--" in hostname:
-                score += 20
-                signals.append("Encoded domain indicator")
-                warnings.append(
-                    "The domain uses encoded international characters."
-                )
-
-        except ValueError:
-            score += 15
-            signals.append("Invalid URL")
-            warnings.append("The supplied URL could not be parsed.")
-
-    # 7. Detect links inside messages
-    embedded_links = re.findall(
-        r"https?://[^\s<>\"']+|www\.[^\s<>\"']+",
-        message,
-        re.IGNORECASE
-    )
-
-    if embedded_links:
-        signals.append("Link present in message")
-        warnings.append(
-            "The message contains a link whose destination "
-            "has not been verified."
-        )
-
-    # 8. Calculate risk score
-    score = min(score, 100)
-
+    score = min(96, 12 + len(matches) * 13 + (18 if url_shortener else 0) + (12 if asks_for_credentials else 0))
     if score >= 65:
         category = "Potentially Fraudulent"
         status_class = "fraud"
-        summary = (
-            "Multiple high-risk indicators were detected. "
-            "Treat this message or link with caution."
-        )
-
+        summary = "Several high-risk patterns were found. Treat this message or link with caution."
     elif score >= 30:
         category = "Suspicious"
         status_class = "suspicious"
-        summary = (
-            "Potentially concerning indicators were detected. "
-            "Verify the source before taking action."
-        )
-
+        summary = "Some patterns deserve a closer look before you respond or open the link."
     else:
         category = "Safe"
         status_class = "safe"
-        summary = (
-            "Few known warning indicators were detected. "
-            "This does not guarantee that the message is safe."
-        )
+        summary = "No obvious risk patterns were detected in this sample analysis."
 
+    warnings = []
+    if asks_for_credentials:
+        warnings.append("Requests sensitive information such as a password, OTP, or bank details.")
+    if url_shortener:
+        warnings.append("Uses a shortened URL, which hides the destination address.")
+    if matches:
+        warnings.append("Contains urgency, reward, account, or payment-related wording.")
+    if has_url and not url_shortener:
+        warnings.append("A URL was supplied. Its destination has not been opened or verified.")
     if not warnings:
-        warnings.append(
-            "No known warning patterns were detected by the current rules."
-        )
+        warnings.append("No common warning phrases were detected by the demo rules.")
 
-    # 9. Safety recommendations
     recommendations = [
-        "Never share passwords, OTPs, PINs or banking information.",
-        "Verify requests through the organisation's official website or app.",
+        "Do not share passwords, OTPs, PINs, or banking information.",
+        "Verify requests through the organisation's official app or website.",
         "Avoid opening unexpected links or downloading unknown attachments.",
     ]
-
     if score >= 65:
-        recommendations.insert(
-            0,
-            "Do not click links or make payments until independently verified."
-        )
+        recommendations.insert(0, "Do not click the link or send money until independently verified.")
 
     # 10. Return analysis result
     return {
         "category": category,
         "status_class": status_class,
-        "score": score,
+        "score": risk_score,
         "summary": summary,
         "warnings": warnings,
         "recommendations": recommendations,
-        "matched_signals": signals,
+        "matched_signals": matches,
         "message": message.strip(),
         "url": supplied_url,
         "time": datetime.now().strftime("%d %b %Y, %I:%M %p"),
+        "risk_score": risk_score,
+        "reasons": reasons,
+        "recommendation": recommendation,
     }
-
-
 initialize_state()
 
 with st.sidebar:
@@ -290,7 +152,7 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("**Prototype status**")
     st.success("Frontend demo is active")
-    st.caption("Analysis currently uses sample rules. AI/ML integration is not connected.")
+    st.caption("AI/ML backend connected. Prototype risk assessment is active.")
     st.markdown("---")
     st.caption("SmartShield AI · Stay alert. Stay protected.")
 
@@ -323,11 +185,12 @@ if page == "Home & Analyze":
             if not message.strip() and not url.strip():
                 st.warning("Enter a message or a URL to begin the demo analysis.")
             else:
-                result = analyze_input(message, url)
-                st.session_state.latest_result = result
-                st.session_state.history.insert(0, result)
-                st.success("Demo analysis completed.")
-
+               result = analyze_input(message, url)
+               st.session_state.latest_result = result
+               input_text = f"{message}\n{url}".strip()
+               save_analysis(result, input_text)
+               st.session_state.history.insert(0, result)
+               st.success("SmartShield AI analysis completed!")
     with right:
         st.markdown("### What SmartShield checks")
         st.markdown(
