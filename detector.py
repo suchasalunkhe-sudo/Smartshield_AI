@@ -69,7 +69,88 @@ def check_url(url):
 
     score = min(len(reasons) * 20, 80)
     return score, reasons
+def analyze_context(message):
+    """
+    Context-aware scam detection.
+    Examines intent, urgency, impersonation,
+    sensitive information requests and reward bait.
+    """
 
+    text = message.lower()
+    signals = []
+    context_score = 0
+
+    # 1. Detect requests for sensitive information
+    sensitive_patterns = [
+        r"\b(send|share|provide|enter|submit|reveal|tell me)\b.{0,50}\b(otp|one time password|password|upi pin|pin|cvv|card number|bank details)\b",
+        r"\b(otp|one time password|password|upi pin|cvv)\b.{0,40}\b(send|share|provide|enter|submit)\b"
+    ]
+
+    if any(re.search(pattern, text) for pattern in sensitive_patterns):
+        signals.append("Request for sensitive information")
+        context_score += 30
+
+    # 2. Detect urgency and threats
+    urgency_patterns = [
+        r"\b(act now|immediately|urgent|final warning|last chance)\b",
+        r"\b(account|card|service)\b.{0,35}\b(blocked|suspended|closed|deactivated)\b",
+        r"\b(within|in)\s+\d+\s*(minutes?|hours?|days?)\b",
+        r"\b(legal action|account will be blocked)\b"
+    ]
+
+    if any(re.search(pattern, text) for pattern in urgency_patterns):
+        signals.append("Urgency or threat detected")
+        context_score += 15
+
+    # 3. Detect possible organisation impersonation
+    organisation_patterns = [
+        r"\b(bank|banking|customer care|customer support)\b",
+        r"\b(government|tax department|income tax)\b",
+        r"\b(courier|delivery company|electricity board)\b"
+    ]
+
+    action_patterns = [
+        r"\b(click|verify|update|confirm|pay|share|provide|enter)\b"
+    ]
+
+    organisation_found = any(
+        re.search(pattern, text) for pattern in organisation_patterns
+    )
+    action_found = any(
+        re.search(pattern, text) for pattern in action_patterns
+    )
+
+    if organisation_found and action_found:
+        signals.append("Possible organisation impersonation")
+        context_score += 20
+
+    # 4. Detect reward and prize bait
+    reward_found = re.search(
+        r"\b(won|winner|prize|lottery|cashback|free reward)\b",
+        text
+    )
+
+    reward_action = re.search(
+        r"\b(claim|collect|click|pay|fee|share|provide)\b",
+        text
+    )
+
+    if reward_found and reward_action:
+        signals.append("Possible fake reward or prize bait")
+        context_score += 20
+
+    # 5. Detect payment manipulation
+    payment_found = re.search(
+        r"\b(transfer money|send money|pay now|processing fee|"
+        r"registration fee|refund fee)\b",
+        text
+    )
+
+    if payment_found:
+        signals.append("Potential payment manipulation")
+        context_score += 20
+
+    return min(context_score, 60), signals  
 
 def analyze_message(message, input_type="message"):
     """
@@ -92,6 +173,10 @@ def analyze_message(message, input_type="message"):
         }
 
     reasons = []
+
+    context_score, context_signals = analyze_context(message)
+
+    reasons.extend(context_signals)
     lower_text = message.lower()
 
     # Check suspicious words

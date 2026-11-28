@@ -146,7 +146,19 @@ initialize_state()
 
 with st.sidebar:
     st.markdown("## 🛡️ SmartShield AI")
+
+    st.info(
+    "Safety notice: SmartShield AI provides an automated risk "
+    "assessment, not a guarantee that a message or URL is safe. "
+    "Never share OTPs, passwords, PINs or banking details. "
+    "Verify suspicious requests through official channels."
+ )
     st.caption("Digital threat awareness dashboard")
+    st.caption(
+    "Privacy notice: Analysis runs locally in this prototype. "
+    "Submitted messages and URLs are stored in local analysis history "
+    "on this device. Do not enter real passwords, OTPs or banking details."
+)
     st.markdown("---")
     page = st.radio("NAVIGATION", ["Home & Analyze", "Dashboard", "Analysis History"], label_visibility="visible")
     st.markdown("---")
