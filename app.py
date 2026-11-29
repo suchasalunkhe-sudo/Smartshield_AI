@@ -23,34 +23,207 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-      :root { --ink:#eaf1ff; --muted:#9aabc7; --panel:#111d32; --line:rgba(151,177,218,.15); }
-      .stApp { background: radial-gradient(circle at 12% 0%, #14294a 0, #0a1324 38%, #080f1c 100%); color:var(--ink); }
-      html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-      h1,h2,h3 { font-family:'Space Grotesk',sans-serif !important; color:#f4f7ff !important; }
-      [data-testid="stSidebar"] { background:#0c1729; border-right:1px solid var(--line); }
-      [data-testid="stSidebar"] * { color:#dce7fb; }
-      .hero { padding:1.55rem 1.7rem; border:1px solid rgba(113,157,230,.24); border-radius:22px;
-              background:linear-gradient(120deg,rgba(30,67,119,.72),rgba(17,29,50,.92)); margin-bottom:1.2rem; }
-      .eyebrow { color:#7dd3fc; letter-spacing:.16em; font-size:.72rem; font-weight:700; text-transform:uppercase; }
-      .hero-title { font-family:'Space Grotesk',sans-serif; font-size:2.45rem; font-weight:700; line-height:1.12; margin:.45rem 0; color:#f5f8ff; }
-      .hero-copy { color:#b8c8e2; font-size:1rem; max-width:760px; }
-      .panel { background:rgba(17,29,50,.88); border:1px solid var(--line); border-radius:18px; padding:1.15rem 1.25rem; }
-      .metric-label { color:#9aabc7; font-size:.82rem; margin-bottom:.25rem; }
-      .metric-value { color:#f4f7ff; font-family:'Space Grotesk',sans-serif; font-size:1.7rem; font-weight:700; }
-      .small-muted { color:#9aabc7; font-size:.86rem; }
-      .pill { display:inline-block; padding:.32rem .72rem; border-radius:99px; font-weight:700; font-size:.78rem; }
-      .safe { color:#86efac; background:rgba(34,197,94,.13); border:1px solid rgba(34,197,94,.3); }
-      .suspicious { color:#fcd34d; background:rgba(245,158,11,.13); border:1px solid rgba(245,158,11,.3); }
-      .fraud { color:#fda4af; background:rgba(244,63,94,.13); border:1px solid rgba(244,63,94,.3); }
-      div.stButton > button[kind="primary"] { background:linear-gradient(90deg,#2563eb,#0ea5e9); border:0; border-radius:11px; color:white; font-weight:700; min-height:2.8rem; }
-      div.stButton > button[kind="primary"]:hover { border:0; filter:brightness(1.1); }
-      .stTextArea textarea, .stTextInput input { background:#0b1628 !important; color:#edf4ff !important; border:1px solid #2b4163 !important; border-radius:10px !important; }
-      div[data-baseweb="tab-list"] { gap:8px; }
-      button[data-baseweb="tab"] { color:#b8c8e2 !important; }
-      .warning-item { padding:.75rem .9rem; border:1px solid var(--line); border-radius:12px; margin:.45rem 0; background:rgba(7,16,30,.45); }
-      .footer { color:#7285a5; font-size:.76rem; text-align:center; padding:1.5rem 0 .5rem; }
-    </style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+    :root {
+        --ink: #eaf1ff;
+        --muted: #9aabc7;
+        --panel: #111d32;
+        --line: rgba(151,177,218,.15);
+    }
+
+    .stApp {
+        background: radial-gradient(circle at 12% 0%, #14294a 0, #0a1324 38%, #080f1c 100%);
+        color: var(--ink);
+    }
+
+    html, body, [class*="css"] {
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    h1, h2, h3 {
+        font-family: 'Space Grotesk', sans-serif !important;
+        color: #f4f7ff !important;
+    }
+
+    [data-testid="stSidebar"] {
+        background: #0c1729;
+        border-right: 1px solid var(--line);
+    }
+
+    [data-testid="stSidebar"] * {
+        color: #dce7fb;
+    }
+
+    .hero {
+        padding: 1.55rem 1.7rem;
+        border: 1px solid rgba(113,157,230,.24);
+        border-radius: 22px;
+        background: linear-gradient(120deg, rgba(30,67,119,.72), rgba(17,29,50,.92));
+        margin-bottom: 1.2rem;
+    }
+
+    .eyebrow {
+        color: #7dd3fc;
+        letter-spacing: .16em;
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .hero-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 2.45rem;
+        font-weight: 700;
+        line-height: 1.12;
+        margin: .45rem 0;
+        color: #f5f8ff;
+    }
+
+    .hero-copy {
+        color: #b8c8e2;
+        font-size: 1rem;
+        max-width: 760px;
+    }
+
+    .panel {
+        background: rgba(17,29,50,.88);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 1.15rem 1.25rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,.18);
+        transition: border-color .2s ease, transform .2s ease;
+    }
+
+    .panel:hover {
+        border-color: rgba(56,189,248,.45);
+        transform: translateY(-2px);
+    }
+
+    .metric-label {
+        color: #9aabc7;
+        font-size: .82rem;
+        margin-bottom: .25rem;
+    }
+
+    .metric-value {
+        color: #f4f7ff;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.7rem;
+        font-weight: 700;
+    }
+
+    .small-muted {
+        color: #9aabc7;
+        font-size: .86rem;
+    }
+
+    .pill {
+        display: inline-block;
+        padding: .32rem .72rem;
+        border-radius: 99px;
+        font-weight: 700;
+        font-size: .78rem;
+    }
+
+    .safe {
+        color: #86efac;
+        background: rgba(34,197,94,.13);
+        border: 1px solid rgba(34,197,94,.3);
+    }
+
+    .suspicious {
+        color: #fcd34d;
+        background: rgba(245,158,11,.13);
+        border: 1px solid rgba(245,158,11,.3);
+    }
+
+    .fraud {
+        color: #fda4af;
+        background: rgba(244,63,94,.13);
+        border: 1px solid rgba(244,63,94,.3);
+    }
+
+    /* Consistent, readable input fields */
+    .stTextArea textarea,
+    .stTextInput input,
+    [data-baseweb="input"] input,
+    [data-baseweb="textarea"] textarea {
+    background-color: #1b2d47 !important;
+    color: #eaf1ff !important;
+    -webkit-text-fill-color: #eaf1ff !important;
+    border: 1px solid #5275a5 !important;
+    border-radius: 12px !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    caret-color: #38bdf8 !important;
+}
+
+/* Visible placeholder text */
+.stTextArea textarea::placeholder,
+.stTextInput input::placeholder,
+textarea::placeholder,
+input::placeholder {
+    color: #cbd5e1 !important;
+    -webkit-text-fill-color: #cbd5e1 !important;
+    opacity: 1 !important;
+    font-weight: 500 !important;
+}
+
+/* Input labels */
+.stTextArea label,
+.stTextInput label {
+    color: #eaf1ff !important;
+    font-weight: 600 !important;
+}
+
+    /* Professional primary buttons */
+    div.stButton > button[kind="primary"] {
+        background: linear-gradient(90deg, #2563eb, #06b6d4) !important;
+        border: none !important;
+        border-radius: 12px !important;
+        color: #ffffff !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        min-height: 3rem !important;
+        transition: all .2s ease;
+    }
+
+    div.stButton > button[kind="primary"]:hover {
+        filter: brightness(1.15);
+        transform: translateY(-2px);
+    }
+
+    div[data-baseweb="tab-list"] {
+        gap: 8px;
+    }
+
+    button[data-baseweb="tab"] {
+        color: #b8c8e2 !important;
+    }
+
+    /* Warning indicators */
+    .warning-item {
+        padding: .75rem .9rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin: .45rem 0;
+        background: rgba(7,16,30,.45);
+        border-left: 3px solid #f59e0b;
+        transition: background .2s ease;
+    }
+
+    .warning-item:hover {
+        background: rgba(30,50,80,.75);
+    }
+
+    .footer {
+        color: #7285a5;
+        font-size: .76rem;
+        text-align: center;
+        padding: 1.5rem 0 .5rem;
+    }
+</style>
     """,
     unsafe_allow_html=True,
 )
@@ -82,68 +255,82 @@ def initialize_state():
 
 
 def analyze_input(message: str, url: str) -> dict:
-    """Return a demo assessment. This is NOT a real fraud detector."""
-    text = f"{message} {url}".lower()
-    suspicious_terms = [
-        "urgent", "verify account", "password", "otp", "one-time",
-        "bank details", "blocked", "prize", "winner", "claim now",
-        "gift card", "payment failed", "click here", "limited time",
-        "account suspended", "crypto", "investment guaranteed",
-    ]
-    matches = [term for term in suspicious_terms if term in text]
-    has_url = bool(url.strip())
-    url_shortener = any(x in url.lower() for x in ["bit.ly", "tinyurl.com", "t.co", "shorturl"])
-    asks_for_credentials = any(x in text for x in ["password", "otp", "bank details", "verify account"])
+    """Connect the frontend to the actual SmartShield AI detector."""
 
-    score = min(96, 12 + len(matches) * 13 + (18 if url_shortener else 0) + (12 if asks_for_credentials else 0))
-    if score >= 65:
+    message = message.strip()
+    url = url.strip()
+
+    results = []
+
+    # Analyse message using the trained ML model and context checks
+    if message:
+        results.append(
+            analyze_message(message, input_type="message")
+        )
+
+    # Analyse URL using URL security rules
+    if url:
+        results.append(
+            analyze_message(url, input_type="url")
+        )
+
+    # Use the highest detected risk score
+    risk_score = max(item["risk_score"] for item in results)
+
+    # Combine warning indicators
+    reasons = []
+    for item in results:
+        reasons.extend(item["reasons"])
+
+    reasons = list(dict.fromkeys(reasons))
+
+    # Classification
+    if risk_score >= 60:
         category = "Potentially Fraudulent"
         status_class = "fraud"
-        summary = "Several high-risk patterns were found. Treat this message or link with caution."
-    elif score >= 30:
+        summary = "High-risk warning indicators detected. Do not trust this content without independent verification."
+
+    elif risk_score >= 30:
         category = "Suspicious"
         status_class = "suspicious"
-        summary = "Some patterns deserve a closer look before you respond or open the link."
+        summary = "Suspicious indicators detected. Verify the sender or website before taking action."
+
     else:
         category = "Safe"
         status_class = "safe"
-        summary = "No obvious risk patterns were detected in this sample analysis."
+        summary = "No major warning indicators were detected. This does not guarantee safety."
 
-    warnings = []
-    if asks_for_credentials:
-        warnings.append("Requests sensitive information such as a password, OTP, or bank details.")
-    if url_shortener:
-        warnings.append("Uses a shortened URL, which hides the destination address.")
-    if matches:
-        warnings.append("Contains urgency, reward, account, or payment-related wording.")
-    if has_url and not url_shortener:
-        warnings.append("A URL was supplied. Its destination has not been opened or verified.")
-    if not warnings:
-        warnings.append("No common warning phrases were detected by the demo rules.")
+    if not reasons:
+        reasons = ["No major suspicious indicators detected"]
 
     recommendations = [
-        "Do not share passwords, OTPs, PINs, or banking information.",
-        "Verify requests through the organisation's official app or website.",
-        "Avoid opening unexpected links or downloading unknown attachments.",
+        "Never share passwords, OTPs, PINs or banking information.",
+        "Verify websites through their official addresses.",
+        "Do not open unexpected links or download unknown attachments."
     ]
-    if score >= 65:
-        recommendations.insert(0, "Do not click the link or send money until independently verified.")
 
-    # 10. Return analysis result
+    if risk_score >= 60:
+        recommendations.insert(
+            0,
+            "Avoid clicking the link or sharing information."
+        )
+
+    recommendation = recommendations[0]
+
     return {
         "category": category,
         "status_class": status_class,
         "score": risk_score,
-        "summary": summary,
-        "warnings": warnings,
-        "recommendations": recommendations,
-        "matched_signals": matches,
-        "message": message.strip(),
-        "url": supplied_url,
-        "time": datetime.now().strftime("%d %b %Y, %I:%M %p"),
         "risk_score": risk_score,
+        "summary": summary,
+        "warnings": reasons,
         "reasons": reasons,
+        "recommendations": recommendations,
         "recommendation": recommendation,
+        "matched_signals": reasons,
+        "message": message,
+        "url": url,
+        "time": datetime.now().strftime("%d %b %Y, %I:%M %p")
     }
 initialize_state()
 
