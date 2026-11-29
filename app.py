@@ -3,6 +3,9 @@ from urllib.parse import urlsplit
 
 import streamlit as st
 
+from detector import analyze_message
+from database import init_db, save_analysis, get_history
+
 
 # ------------------------------------------------------------
 # SmartShield AI - Frontend prototype
